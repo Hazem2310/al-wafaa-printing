@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowUpLeft, AtSign, BookOpen, Gift, MapPin, Menu, MessageCircle, PenTool, Phone, Printer, School, Sparkles, X } from "lucide-react";
+import { ArrowUpLeft, AtSign, BookOpen, Coffee, Frame, Gift, MapPin, Menu, MessageCircle, NotebookPen, PenTool, Phone, Printer, School, Sparkles, X } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { ProductArt } from "@/components/product-art";
 import { categories, LOGO, PHONE, seedProducts, titleOf, whatsapp, type Locale, type Product } from "@/lib/catalog";
@@ -9,7 +9,7 @@ const copy = {
   ar: { nav: ["الخدمات", "معرض النماذج", "كتالوج الأعراس", "تواصل"], eyebrow: "تصميم · طباعة · إهداء", title: "فكرتك تستاهل\nتطلع بالألوان.", text: "اسمك على قلم. فكرتك على هدية. وفرحتك على بطاقة. في الوفاء، لكل تفصيل تصميم يشبهك.", explore: "تصفّح النماذج", custom: "ابعث تصميمك الخاص", services: "شو حابب تطبع؟", servicesText: "ادخل القسم، شاهد النماذج بتفاصيلها، وبعدها اختار التصميم اللي بناسبك.", browse: "شاهد النماذج", wedding: "حكاية فرحتكم،\nتبدأ من الدعوة.", weddingText: "كتالوج الأعراس الأصلي صار هون: 46 نموذجًا في 36 صفحة، للعريس والعروس والمشترك. افتح الصورة، كبّرها وخذ وقتك بالاختيار.", weddingButton: "افتح كتالوج الأعراس", recent: "اكتشف المجموعة", recentText: "نماذج توضيحية وأعمال المطبعة؛ والإضافات المنشورة من الإدارة تظهر في قسمها مباشرة.", video: "من الفكرة… إلى الحيط.", videoText: "شاهد فيديو من أعمال الجداريات الخاصة بالمطبعة. تصميم وتفاصيل تخلّي المكان يحكي.", contact: "عندك فكرة؟\nخلّينا نطبعها.", contactText: "راسلنا، ابعث تصميمك أو زورنا في المطبعة. بنرتب التفاصيل معك خطوة بخطوة.", location: "كفركنا – بجانب زول ستوك", whatsapp: "واتساب مباشر", footer: "تصميم يحمل اسمك. وطباعة تترك أثرًا.", admin: "لوحة الإدارة", detail: "عرض المعرض", catalog: "من الكتالوج الأصلي" },
   he: { nav: ["שירותים", "גלריית דגמים", "קטלוג חתונות", "יצירת קשר"], eyebrow: "עיצוב · הדפסה · מתנות", title: "לרעיון שלך\nמגיע צבע.", text: "השם שלך על עט. הרעיון שלך על מתנה. והשמחה שלך על הזמנה. אצל אל-ופאא, לכל פרט עיצוב אישי.", explore: "לגלריית הדגמים", custom: "שלחו עיצוב משלכם", services: "מה תרצו להדפיס?", servicesText: "בחרו תחום, צפו בדגמים ובפרטים, ואז בחרו את העיצוב שמתאים לכם.", browse: "לצפייה בדגמים", wedding: "הסיפור שלכם\nמתחיל בהזמנה.", weddingText: "הקטלוג המקורי כאן: 46 דגמים ב־36 עמודים, לחתן, לכלה ולשניהם. פתחו תמונה, הגדילו ובחרו בקצב שלכם.", weddingButton: "פתחו את קטלוג החתונות", recent: "גלו את הקולקציה", recentText: "הדמיות ועבודות בית הדפוס. פריטים שמפורסמים בניהול מופיעים ישירות בקטגוריה שלהם.", video: "מרעיון… לקיר.", videoText: "צפו בעבודות עיצוב הקירות שלנו. פרטים שמעניקים אופי לכל חלל.", contact: "יש לכם רעיון?\nבואו נדפיס אותו.", contactText: "כתבו לנו, שלחו עיצוב או בקרו בבית הדפוס. נתכנן איתכם כל פרט.", location: "כפר כנא – ליד זול סטוק", whatsapp: "וואטסאפ ישיר", footer: "עיצוב עם השם שלך. הדפסה שמשאירה חותם.", admin: "ניהול האתר", detail: "לגלריה", catalog: "מהקטלוג המקורי" },
 };
-const icons = [PenTool, Gift, School, Printer, Sparkles, BookOpen];
+const icons = [PenTool, Gift, NotebookPen, Frame, Coffee, School, Printer, Sparkles, BookOpen];
 export default function Home() {
   const [locale, setLocale] = useState<Locale>("ar");
   const [menuOpen, setMenuOpen] = useState(false);
