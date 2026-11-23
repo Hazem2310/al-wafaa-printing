@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { ApiError } from "./http";
-import { readJSON, writeJSON } from "./storage";
+import { readVersionedJSON, writeVersionedJSON } from "./storage";
 export const COOKIE = "wafaa_admin";
 export function configured() { return (process.env.ADMIN_PASSWORD?.length || 0) >= 12 && (process.env.ADMIN_SESSION_SECRET?.length || 0) >= 32; }
 function key() { if (!configured()) throw new Error("AUTH_NOT_CONFIGURED"); return `${process.env.ADMIN_SESSION_SECRET}:${process.env.ADMIN_PASSWORD}`; }
@@ -30,7 +30,11 @@ export async function limitLogin(request: Request) {
   const ip = process.env.CATALOG_STORAGE === "netlify" || process.env.NETLIFY || process.env.SITE_ID ? request.headers.get("x-nf-client-connection-ip") || "unknown" : "local";
   const id = createHmac("sha256", key()).update(ip).digest("hex");
   const now = Date.now();
-  const record = await readJSON<{ count: number; until: number }>(`login/${id}`);
-  if (record && record.until > now && record.count >= 8) throw new ApiError(429, "محاولات كثيرة. انتظر 15 دقيقة ثم حاول مجددًا.");
-  await writeJSON(`login/${id}`, { count: record && record.until > now ? record.count + 1 : 1, until: record && record.until > now ? record.until : now + 15 * 60 * 1000 });
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { data: record, version } = await readVersionedJSON<{ count: number; until: number }>(`login/${id}`);
+    if (record && record.until > now && record.count >= 8) throw new ApiError(429, "محاولات كثيرة. انتظر 15 دقيقة ثم حاول مجددًا.");
+    const next = { count: record && record.until > now ? record.count + 1 : 1, until: record && record.until > now ? record.until : now + 15 * 60 * 1000 };
+    if (await writeVersionedJSON(`login/${id}`, next, version)) return;
+  }
+  throw new ApiError(429, "محاولات متزامنة كثيرة. انتظر قليلًا ثم حاول مجددًا.");
 }

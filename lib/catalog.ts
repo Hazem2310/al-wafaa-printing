@@ -1,7 +1,16 @@
 import { z } from "zod";
 import weddingPages from "@/data/wedding-pages.json";
 
-export const categories = [
+export const categorySchema = z.object({
+  ar: z.string().trim().min(1, "اكتب اسم القسم").max(70),
+  he: z.string().trim().max(70).default(""),
+  mockup: z.enum(["pen", "gift", "notebook", "sign", "invitation"]).default("gift"),
+  visible: z.boolean().default(true),
+  order: z.number().int().min(0).max(10000).default(0),
+});
+export type CategoryInput = z.infer<typeof categorySchema>;
+export type CatalogCategory = CategoryInput & { id: string; deleted?: boolean };
+export const categories: CatalogCategory[] = [
   { id: "pens", ar: "أقلام مخصصة", he: "עטים ממותגים", mockup: "pen" },
   { id: "gifts", ar: "هدايا شخصية", he: "מתנות אישיות", mockup: "gift" },
   { id: "diaries", ar: "أجندات ودفاتر", he: "יומנים ומחברות", mockup: "notebook" },
@@ -11,7 +20,7 @@ export const categories = [
   { id: "signs", ar: "لافتات وبنرات", he: "שלטים ובאנרים", mockup: "sign" },
   { id: "weddings", ar: "تفاصيل الأعراس", he: "עיצובי חתונה", mockup: "invitation" },
   { id: "invitations", ar: "كتالوج كروت الأعراس", he: "קטלוג הזמנות לחתונה", mockup: "invitation" },
-] as const;
+].map((cat, order) => ({ ...cat, mockup: cat.mockup as CategoryInput["mockup"], visible: true, order }));
 export const groups = [
   { id: "all", ar: "جميع النماذج", he: "כל הדגמים" },
   { id: "groom", ar: "العريس", he: "חתן" },
@@ -19,7 +28,14 @@ export const groups = [
   { id: "shared", ar: "مشترك", he: "משותף" },
 ] as const;
 export type Locale = "ar" | "he";
-export type Category = typeof categories[number]["id"];
+export type Category = string;
+export const photoBackgrounds = [
+  { id: "light", ar: "استوديو فاتح" },
+  { id: "dark", ar: "استوديو داكن" },
+  { id: "cyan", ar: "سماوي ناعم" },
+  { id: "rose", ar: "وردي ناعم" },
+] as const;
+export function categoryTitle(category: CatalogCategory, locale: Locale) { return locale === "he" ? category.he || category.ar : category.ar; }
 export function safeImage(value: string) {
   if (!value) return true;
   if (/^\/(images|catalog|api\/media)\/[a-zA-Z0-9_./-]+$/.test(value) && !value.includes("..")) return true;
@@ -30,12 +46,15 @@ export const productSchema = z.object({
   titleHe: z.string().trim().max(120).default(""),
   descriptionAr: z.string().trim().max(2000).default(""),
   descriptionHe: z.string().trim().max(2000).default(""),
-  category: z.enum(["pens", "gifts", "diaries", "frames", "mugs", "school", "signs", "weddings", "invitations"]),
+  category: z.string().regex(/^[a-zA-Z0-9-]{1,80}$/, "اختر قسمًا صالحًا"),
   weddingGroup: z.enum(["all", "groom", "bride", "shared"]).default("all"),
   image: z.string().max(2048).refine(safeImage, "استخدم صورة مرفوعة أو رابط HTTPS مباشر").default(""),
   mockup: z.enum(["pen", "gift", "notebook", "sign", "invitation"]).default("pen"),
   demo: z.boolean().default(false),
   visible: z.boolean().default(true),
+  dimensions: z.string().trim().max(80).optional(),
+  background: z.enum(["light", "dark", "cyan", "rose"]).optional(),
+  rotation: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]).optional(),
 }).refine(item => Boolean(item.image) || item.demo, { message: "ارفع صورة للمنتج أو اختر نموذجًا توضيحيًا", path: ["image"] });
 export type ProductInput = z.infer<typeof productSchema>;
 export type Product = ProductInput & { id: string; updatedAt: string; deleted?: boolean; code?: string };
@@ -91,7 +110,8 @@ const productPhotos: Product[] = [
   category: category as Category, weddingGroup: "all" as const,
   image: `/images/catalog/${category}/${filename}`,
   mockup: category === "diaries" ? "notebook" as const : "gift" as const,
-  demo: false, visible: true, updatedAt: "2026-11-20T00:00:00.000Z",
+  // Unretouched source photos remain editable drafts until the owner publishes them.
+  demo: false, visible: false, updatedAt: "2026-11-20T00:00:00.000Z",
 }));
 
 export const seedProducts: Product[] = [

@@ -3,9 +3,10 @@ import { useState } from "react";
 import { LOGO, type Product } from "@/lib/catalog";
 
 export function ProductArt({ item, large = false }: { item: Product; large?: boolean }) {
-  const [failed, setFailed] = useState(false);
-  if (item.image && !failed) return <img className={`product-photo${large ? " large" : ""}`} src={item.image} alt={item.titleAr} loading="lazy" onError={() => setFailed(true)} />;
-  if (item.image && failed) return <div className="image-error">تعذر تحميل الصورة / לא ניתן לטעון את התמונה</div>;
+  const [failed, setFailed] = useState("");
+  const rotation = item.rotation || 0;
+  if (item.image && failed !== item.image) return <div className={`product-photo${large ? " large" : ""}`} data-background={item.background || "light"}><img src={item.image} alt={item.titleAr} loading={large ? "eager" : "lazy"} style={{ transform: "rotate(" + rotation + "deg) scale(" + (rotation % 180 ? .72 : 1) + ")" }} onError={() => setFailed(item.image)}/></div>;
+  if (item.image && failed === item.image) return <div className="image-error">تعذر تحميل الصورة / לא ניתן לטעון את התמונה</div>;
   return <div className={`product-art art-${item.mockup} variant-${item.id.charCodeAt(item.id.length - 1) % 3}`} aria-label="نموذج توضيحي للتصميم">
     <div className="art-grid" />
     {item.mockup === "pen" ? <div className="pen-set">{[0,1,2].map(n => <div className={`pen pen-${n}`} key={n}><i/><span>{n === 1 ? "الوفاء" : "YOUR NAME"}</span><b/></div>)}</div> :
