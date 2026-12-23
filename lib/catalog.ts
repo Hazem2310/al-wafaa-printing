@@ -52,6 +52,11 @@ export const productSchema = z.object({
   mockup: z.enum(["pen", "gift", "notebook", "sign", "invitation"]).default("pen"),
   demo: z.boolean().default(false),
   visible: z.boolean().default(true),
+  choices: z.array(z.object({
+    ar: z.string().trim().min(1, "اكتب اسم كل منتج أو احذف السطر الفارغ").max(80),
+    he: z.string().trim().max(80).default(""),
+  })).max(20).refine(rows => new Set(rows.map(row => row.ar.toLowerCase())).size === rows.length,
+    "اسم المنتج مكرر. أضف المقاس أو اللون للتمييز.").optional(),
   dimensions: z.string().trim().max(80).optional(),
   background: z.enum(["light", "dark", "cyan", "rose"]).optional(),
   rotation: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]).optional(),

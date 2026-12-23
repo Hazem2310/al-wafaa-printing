@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+.shared-photo,.photo-choices { display:flex; flex-wrap:wrap; gap:10px; width:100%; min-width:0; }
+.shared-photo { padding:14px; border:1px solid #ffffff24; border-radius:16px; }
+.shared-photo small,.photo-choices strong { width:100%; line-height:1.7; }
+.shared-row { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; }
+.shared-row input { min-width:0; }
+.shared-row button { grid-area:1/2/3/3; }
+.shared-photo button,.photo-choices button { display:flex; gap:6px; align-items:center; justify-content:center; border:1px solid #20baf360; background:#20baf310; color:var(--cyan); border-radius:12px; min-height:44px; padding:8px 12px; cursor:pointer; overflow-wrap:anywhere; max-width:100%; }
+.shared-row button { color:#ff86b0; border-color:#ff86b044; }
+.photo-choices button[aria-pressed=true] { background:var(--cyan); color:var(--ink); font-weight:700; }
+.dialog-layout .dialog-info { min-width:0; overflow-wrap:anywhere; }
+
 :root {
   --ink: #090d12;
   --surface: #131a23;

@@ -212,7 +212,7 @@ export default function AdminPage() {
 
   const publicCategoryIds = new Set(categories.filter(cat => cat.visible).map(cat => cat.id));
   const published = items.filter(item => item.visible && publicCategoryIds.has(item.category)).length;
-  const filtered = items.filter(item => (filter === "all" || item.category === filter) && (visibility === "all" || (visibility === "published" ? item.visible && publicCategoryIds.has(item.category) : !item.visible || !publicCategoryIds.has(item.category))) && (item.titleAr + " " + item.titleHe + " " + (item.dimensions || "")).toLowerCase().includes(query.toLowerCase()));
+  const filtered = items.filter(item => (filter === "all" || item.category === filter) && (visibility === "all" || (visibility === "published" ? item.visible && publicCategoryIds.has(item.category) : !item.visible || !publicCategoryIds.has(item.category))) && (item.titleAr + " " + item.titleHe + " " + (item.dimensions || "") + " " + (item.choices || []).map(c => c.ar + " " + c.he).join(" ")).toLowerCase().includes(query.toLowerCase()));
   return <main className="manager-shell" dir="rtl" lang="ar">
     <header className="manager-header"><a href="/"><Brand/></a><div className="header-actions"><a className="quiet-button" href="/catalog" target="_blank" rel="noreferrer"><Eye size={17}/>معاينة الموقع</a>{auth?.authenticated && <button className="quiet-button" disabled={locked} onClick={logout}><LogOut size={17}/>خروج</button>}</div></header>
     <div className="manager-wrap">
@@ -229,7 +229,21 @@ export default function AdminPage() {
             <form ref={editor} onSubmit={saveProduct}><fieldset disabled={locked || !loaded}>
               <label className="manager-upload"><Upload size={24}/><strong>{uploading ? "جاري تجهيز الصورة ورفعها…" : form.image ? "استبدال الصورة" : "اختر صورة المنتج"}</strong><span>JPG · PNG · WebP — تُجهّز تلقائيًا للويب</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { void upload(event.target.files?.[0]); event.target.value = ""; }}/></label>
               {form.image && <div className="manager-live-preview"><ProductArt key={form.image} item={{ ...form, id: "preview", updatedAt: "" }}/><div className="manager-preview-actions"><button type="button" className="quiet-button" onClick={() => setForm(current => ({ ...current, rotation: (((current.rotation || 0) + 90) % 360) as ProductInput["rotation"] }))}><RotateCw size={16}/>تدوير</button><button type="button" className="quiet-button" onClick={() => setForm(current => ({ ...current, image: "" }))}><X size={16}/>إزالة من النموذج</button></div></div>}
-              <label>اسم المنتج بالعربية *<input required maxLength={120} value={form.titleAr} placeholder="مثال: برواز خشبي فاتح" onChange={event => setForm({ ...form, titleAr: event.target.value })}/></label>
+              <label>{form.choices?.length ? "عنوان الصورة أو المجموعة *" : "اسم المنتج بالعربية *"}<input required maxLength={120} value={form.titleAr} placeholder="مثال: برواز خشبي فاتح" onChange={event => setForm({ ...form, titleAr: event.target.value })}/></label>
+              <div className="shared-photo">
+                <strong>منتجات بنفس الصورة</strong>
+                <small>اختياري · اكتب كل منتج مع مقاسه، مثل برواز ١٣×١٨ سم. العنوان فوق هو اسم المجموعة.</small>
+                {form.choices?.map((row, index) => (
+                  <div key={index} className="shared-row">
+                    <input required maxLength={80} aria-label={"المنتج " + (index+1)} placeholder="اسم المنتج والمقاس" value={row.ar}
+                      onChange={e => setForm({...form, choices: form.choices?.map((c,i) => i === index ? {...c, ar:e.target.value} : c)})}/>
+                    <input maxLength={80} aria-label={"ترجمة المنتج " + (index+1)} placeholder="بالعبرية (اختياري)" value={row.he}
+                      onChange={e => setForm({...form, choices: form.choices?.map((c,i) => i === index ? {...c, he:e.target.value} : c)})}/>
+                    <button type="button" aria-label={"حذف المنتج " + (index+1)} onClick={() => setForm({...form, choices:form.choices?.filter((_,i) => i !== index)})}><Trash2 size={17}/></button>
+                  </div>
+                ))}
+                {(form.choices?.length || 0) < 20 && <button type="button" onClick={() => setForm({...form, choices:[...(form.choices || []), {ar:"",he:""}]})}><Plus size={17}/>إضافة منتج لنفس الصورة</button>}
+              </div>
               <div className="manager-label-line"><span>القسم *</span><button type="button" onClick={() => { setTab("categories"); setCategoryForm(emptyCategory); setEditingCategory(null); }}><Plus size={15}/>قسم جديد</button></div>
               <select aria-label="قسم المنتج" required value={form.category} onChange={event => { const cat = categories.find(category => category.id === event.target.value); setForm({ ...form, category: event.target.value, mockup: cat?.mockup || "gift" }); }}><option value="" disabled>اختر قسمًا</option>{categories.map(cat => <option key={cat.id} value={cat.id}>{cat.ar}{cat.visible ? "" : " (مخفي)"}</option>)}</select>
               {form.category === "invitations" && <label>تصنيف الدعوات<select value={form.weddingGroup} onChange={event => setForm({ ...form, weddingGroup: event.target.value as ProductInput["weddingGroup"] })}>{groups.map(group => <option key={group.id} value={group.id}>{group.ar}</option>)}</select></label>}
