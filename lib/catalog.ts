@@ -19,6 +19,7 @@ export const categories: CatalogCategory[] = [
   { id: "school", ar: "تصاميم المدارس", he: "עיצובים לבתי ספר", mockup: "notebook" },
   { id: "signs", ar: "لافتات وبنرات", he: "שלטים ובאנרים", mockup: "sign" },
   { id: "weddings", ar: "تفاصيل الأعراس", he: "עיצובי חתונה", mockup: "invitation" },
+  { id: "videos", ar: "فيديوهات من شغلنا", he: "סרטונים מהעבודה שלנו", mockup: "sign" },
   { id: "invitations", ar: "كتالوج كروت الأعراس", he: "קטלוג הזמנות לחתונה", mockup: "invitation" },
 ].map((cat, order) => ({ ...cat, mockup: cat.mockup as CategoryInput["mockup"], visible: true, order }));
 export const groups = [
@@ -41,6 +42,21 @@ export function safeImage(value: string) {
   if (/^\/(images|catalog|api\/media)\/[a-zA-Z0-9_./-]+$/.test(value) && !value.includes("..")) return true;
   try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password; } catch { return false; }
 }
+export const videoChunk = 2 * 1024 * 1024;
+export const videoLimit = 40 * 1024 * 1024;
+export function videoSource(raw: string) {
+  if (/^\/api\/clips\/[a-f0-9-]{36}$/.test(raw)) return {src:raw, embed:false};
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    const host = url.hostname.replace(/^(www|m)\./,"");
+    if (host === "youtu.be" || host === "youtube.com") {
+      const id = host === "youtu.be" ? url.pathname.slice(1) : url.pathname === "/watch" ? url.searchParams.get("v") : url.pathname.match(/^\/(?:shorts|embed)\/([^/]+)/)?.[1];
+      if (id && /^[\w-]{11}$/.test(id)) return {src:"https://www.youtube-nocookie.com/embed/"+id,embed:true};
+    } else if (/\.mp4$/i.test(url.pathname)) return {src:url.href, embed:false};
+  } catch { return null; }
+  return null;
+}
 export const productSchema = z.object({
   titleAr: z.string().trim().min(1, "اكتب اسم المنتج").max(120),
   titleHe: z.string().trim().max(120).default(""),
@@ -52,6 +68,8 @@ export const productSchema = z.object({
   mockup: z.enum(["pen", "gift", "notebook", "sign", "invitation"]).default("pen"),
   demo: z.boolean().default(false),
   visible: z.boolean().default(true),
+  gallery: z.array(z.string().min(1).max(2048).refine(safeImage)).max(11).optional(),
+  video: z.string().trim().max(2048).refine(v => !v || !!videoSource(v), "اختر فيديو MP4 أو رابط يوتيوب صالح").optional(),
   choices: z.array(z.object({
     ar: z.string().trim().min(1, "اكتب اسم كل منتج أو احذف السطر الفارغ").max(80),
     he: z.string().trim().max(80).default(""),
@@ -60,7 +78,9 @@ export const productSchema = z.object({
   dimensions: z.string().trim().max(80).optional(),
   background: z.enum(["light", "dark", "cyan", "rose"]).optional(),
   rotation: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]).optional(),
-}).refine(item => Boolean(item.image) || item.demo, { message: "ارفع صورة للمنتج أو اختر نموذجًا توضيحيًا", path: ["image"] });
+}).refine(item => item.category !== "videos" || !!item.video, {message:"أضف فيديو لقسم الفيديوهات"})
+.refine(item => !item.gallery?.length || !!item.image, {message:"اختر صورة الغلاف"})
+.refine(item => Boolean(item.video || item.image) || item.demo, { message: "ارفع صورة للمنتج أو اختر نموذجًا توضيحيًا", path: ["image"] });
 export type ProductInput = z.infer<typeof productSchema>;
 export type Product = ProductInput & { id: string; updatedAt: string; deleted?: boolean; code?: string };
 export const LOGO = "/images/al-wafaa-logo.jpeg";
