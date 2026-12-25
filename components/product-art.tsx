@@ -5,7 +5,9 @@ import { LOGO, type Product } from "@/lib/catalog";
 export function ProductArt({ item, large = false }: { item: Product; large?: boolean }) {
   const [failed, setFailed] = useState("");
   const rotation = item.rotation || 0;
-  if (item.image && failed !== item.image) return <div className={`product-photo${large ? " large" : ""}`} data-background={item.background || "light"}><img src={item.image} alt={item.titleAr} loading={large ? "eager" : "lazy"} style={{ transform: "rotate(" + rotation + "deg) scale(" + (rotation % 180 ? .72 : 1) + ")" }} onError={() => setFailed(item.image)}/></div>;
+  if (item.image && failed !== item.image) return <div className={`product-photo${large ? " large" : ""}`} data-background={item.background || "light"} data-turn={rotation%180!==0}>
+    {(!item.background || item.background==="light") && <img className="studio-glow" src={item.image} alt="" loading={large?"eager":"lazy"}/>}
+    <img src={item.image} alt={item.titleAr} loading={large ? "eager" : "lazy"} style={{ rotate: rotation+"deg" }} onError={() => setFailed(item.image)}/></div>;
   if (item.image && failed === item.image) return <div className="image-error">تعذر تحميل الصورة / לא ניתן לטעון את התמונה</div>;
   if (item.video) return <div className="product-photo clip-placeholder"><span>▶</span><strong>{item.titleAr}</strong></div>;
   return <div className={`product-art art-${item.mockup} variant-${item.id.charCodeAt(item.id.length - 1) % 3}`} aria-label="نموذج توضيحي للتصميم">
